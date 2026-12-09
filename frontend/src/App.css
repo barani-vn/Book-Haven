@@ -273,3 +273,71 @@ footer p {
     padding: 40px 6%;
   }
 }
+
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: white;
+  font-size: 13px;
+}
+
+.user-section button {
+  background: #a46f45;
+  color: white;
+  padding: 9px 17px;
+  border-radius: 4px;
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3eee3;
+  color: #704b3c;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .user-section {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: white;
+  font-size: 13px;
+}
+
+.user-section button {
+  background: #a46f45;
+  color: white;
+  padding: 9px 17px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3eee3;
+  color: #704b3c;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .user-section {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

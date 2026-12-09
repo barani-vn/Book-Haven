@@ -1,13 +1,45 @@
 
 import React, { useState, useEffect } from "react";
 import "./App.css";
+import Auth from "./pages/Auth";
+import api from "./api";
 
 function App() {
+  // Authentication states
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  // Book Haven states
   const [books, setBooks] = useState([]);
   const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("All Books");
+
+  // Verify whether the user is already logged in
+  useEffect(() => {
+    const verifyUser = async () => {
+      const token = localStorage.getItem("bookhaven_token");
+
+      if (!token) {
+        setAuthLoading(false);
+        return;
+      }
+
+      try {
+        const response = await api.get("/auth/me");
+        setUser(response.data.user);
+      } catch (error) {
+        console.error("Authentication error:", error);
+        localStorage.removeItem("bookhaven_token");
+        setUser(null);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
+    verifyUser();
+  }, []);
 
   // Load saved books
   useEffect(() => {
@@ -27,6 +59,12 @@ function App() {
     localStorage.setItem("bookHavenBooks", JSON.stringify(books));
   }, [books]);
 
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("bookhaven_token");
+    setUser(null);
+  };
+
   // Search books using Open Library
   const searchBooks = async (e) => {
     e.preventDefault();
@@ -38,7 +76,9 @@ function App() {
 
     try {
       const response = await fetch(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(search)}&limit=12`
+        `https://openlibrary.org/search.json?q=${encodeURIComponent(
+          search
+        )}&limit=12`
       );
 
       if (!response.ok) {
@@ -46,7 +86,6 @@ function App() {
       }
 
       const data = await response.json();
-
       setSearchResults(data.docs || []);
     } catch (error) {
       console.error("Search error:", error);
@@ -58,9 +97,7 @@ function App() {
 
   // Add a book to personal library
   const addBook = (book) => {
-    const exists = books.some(
-      (item) => item.key === book.key
-    );
+    const exists = books.some((item) => item.key === book.key);
 
     if (exists) {
       alert("This book is already in your library!");
@@ -121,19 +158,38 @@ function App() {
     );
   };
 
+  // Filter books according to selected tab
   const filteredBooks = books.filter((book) => {
     if (activeTab === "All Books") return true;
     return book.status === activeTab;
   });
 
+  // Book statistics
   const totalBooks = books.length;
+
   const completedBooks = books.filter(
     (book) => book.status === "Completed"
   ).length;
+
   const currentlyReading = books.filter(
     (book) => book.status === "Currently Reading"
   ).length;
 
+  // Show loading screen while checking authentication
+  if (authLoading) {
+    return (
+      <div className="loading-screen">
+        Opening your library...
+      </div>
+    );
+  }
+
+  // Show login/register page if user is not logged in
+  if (!user) {
+    return <Auth onAuthenticated={setUser} />;
+  }
+
+  // Main Book Haven dashboard
   return (
     <div className="app">
 
@@ -147,13 +203,23 @@ function App() {
           <a href="#library">My Library</a>
           <a href="#discover">Discover</a>
         </nav>
+
+        <div className="user-section">
+          <span>Welcome, {user.name}</span>
+
+          <button onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
       </header>
 
       <main>
 
         <section className="hero" id="home">
           <div>
-            <p className="eyebrow">YOUR PERSONAL READING SPACE</p>
+            <p className="eyebrow">
+              YOUR PERSONAL READING SPACE
+            </p>
 
             <h1>
               Every book is a new
@@ -291,7 +357,9 @@ function App() {
                   <option>Completed</option>
                 </select>
 
-                <label>Reading Progress: {book.progress}%</label>
+                <label>
+                  Reading Progress: {book.progress}%
+                </label>
 
                 <input
                   type="range"
